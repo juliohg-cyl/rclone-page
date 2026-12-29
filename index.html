@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- EDITA: busca y reemplaza en todo el archivo
+     NOMBRE-PROYECTO, TU-USUARIO y TU-REPO -->
+<title>NOMBRE-PROYECTO: copias en la nube con rclone</title>
+<meta name="description" content="Guía y configuración para copiar y sincronizar archivos con rclone.">
+<style>
+:root{
+  color-scheme:light dark;
+  --fondo:#f2f5f8; --panel:#fff; --tinta:#14202e; --suave:#52606f;
+  --linea:#d0d8e1; --acento:#1f55c4; --sobre-acento:#fff;
+  --aviso:#a5341c; --aviso-fondo:#fbece7; --nuevo:#17694a;
+  --codigo:#14202e; --codigo-texto:#e7edf4;
+  --mono:ui-monospace,"Cascadia Code","SF Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root{
+  --fondo:#101820; --panel:#18232e; --tinta:#e7edf4; --suave:#a3b1bf;
+  --linea:#2f3e4d; --acento:#8fb4ff; --sobre-acento:#0e1a2c;
+  --aviso:#ffa48e; --aviso-fondo:#37211d; --nuevo:#79d3ad;
+  --codigo:#0a1016; --codigo-texto:#e7edf4;
+}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:1.5rem}
+body{margin:0;background:var(--fondo);color:var(--tinta);
+  font:1.0625rem/1.65 "Segoe UI",system-ui,-apple-system,sans-serif}
+.ancho{max-width:64rem;margin:0 auto;padding:0 1.25rem}
+a{color:var(--acento);text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--acento);outline-offset:3px}
+h1,h2,h3{line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(2.1rem,6vw,3.6rem);letter-spacing:-.03em;max-width:17ch}
+h2{font-size:1.75rem;letter-spacing:-.015em}
+h3{font-size:1.1rem;margin-top:1.75rem}
+p{max-width:65ch;margin:.75rem 0}
+code{font-family:var(--mono);font-size:.9em}
+
+.barra{display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;align-items:center;padding:1.25rem 0}
+.barra strong{margin-right:auto;font-family:var(--mono)}
+.portada{padding:3rem 0 3.5rem}
+.portada>p{font-size:1.2rem;color:var(--suave);max-width:54ch;margin:1.25rem 0 1.75rem}
+.boton{display:inline-block;background:var(--acento);color:var(--sobre-acento);
+  padding:.7rem 1.2rem;border-radius:6px;text-decoration:none;font-weight:600}
+.boton:hover{text-decoration:underline}
+
+/* Comparador copy / sync / move */
+.comparador{background:var(--panel);border:1px solid var(--linea);border-radius:10px;padding:1.25rem;margin-top:1.5rem}
+.modos{display:flex;flex-wrap:wrap;gap:.5rem}
+.modos button{font:600 1rem var(--mono);padding:.55rem 1rem;border:1px solid var(--linea);
+  border-radius:6px;background:transparent;color:var(--tinta);cursor:pointer}
+.modos button[aria-pressed=true]{background:var(--acento);border-color:var(--acento);color:var(--sobre-acento)}
+.lados{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;margin-top:1.25rem}
+.lados h3{margin:0 0 .4rem;font-size:1rem}
+.lados ul{list-style:none;margin:0;padding:0;font-family:var(--mono);font-size:.92rem}
+.lados li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 .75rem;
+  padding:.5rem 0;border-top:1px solid var(--linea)}
+.lados small{font-size:.85rem;color:var(--suave)}
+.lados .nuevo small{color:var(--nuevo)}
+.lados .borrado span{text-decoration:line-through}
+.lados .borrado small{color:var(--aviso)}
+#explicacion{margin-bottom:0;min-height:3.3em}
+
+section{padding:2.75rem 0;border-top:1px solid var(--linea)}
+.bloque{position:relative;margin:.75rem 0;max-width:48rem;
+  background:var(--codigo);border-radius:8px;padding-right:6.5rem}
+.bloque pre{margin:0;color:var(--codigo-texto);padding:1rem 0 1rem 1rem;overflow-x:auto;line-height:1.6}
+.copiar{position:absolute;top:.55rem;right:.55rem;font:600 .85rem system-ui,sans-serif;
+  background:#2c3d50;color:#fff;border:0;border-radius:5px;padding:.4rem .7rem;cursor:pointer}
+.copiar:hover{background:#3d5269}
+.aviso{background:var(--aviso-fondo);border:1px solid var(--aviso);border-radius:8px;
+  padding:.9rem 1.1rem;max-width:48rem;margin:1.25rem 0}
+.aviso strong{color:var(--aviso)}
+.tabla{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:32rem;margin-top:1rem}
+th,td{text-align:left;padding:.65rem 1rem .65rem 0;border-bottom:1px solid var(--linea);vertical-align:top}
+footer{border-top:1px solid var(--linea);padding:2rem 0 3rem;color:var(--suave);font-size:.95rem}
+@media (max-width:34rem){.lados{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header class="ancho">
+  <nav class="barra" aria-label="Principal">
+    <strong>NOMBRE-PROYECTO</strong>
+    <a href="#instalar">Instalar</a>
+    <a href="#configurar">Configurar</a>
+    <a href="#usar">Usar</a>
+    <a href="#automatizar">Automatizar</a>
+    <a href="https://github.com/TU-USUARIO/TU-REPO">GitHub</a>
+  </nav>
+  <div class="portada">
+    <h1>Tus archivos, copiados en la nube con rclone</h1>
+    <!-- EDITA: explica en una o dos frases qué hace tu proyecto -->
+    <p>Una guía para guardar carpetas en Google Drive, OneDrive, S3 y otros servicios desde la terminal, y dejar las copias programadas.</p>
+    <a class="boton" href="#instalar">Empezar a instalar</a>
+  </div>
+</header>
+
+<main class="ancho">
+
+<section id="diferencias">
+  <h2>¿Copy, sync o move?</h2>
+  <p>Elige una orden y mira cómo quedan las dos carpetas después de ejecutarla.</p>
+  <div class="comparador">
+    <div class="modos" role="group" aria-label="Orden de rclone">
+      <button type="button" data-modo="copy" aria-pressed="true">copy</button>
+      <button type="button" data-modo="sync" aria-pressed="false">sync</button>
+      <button type="button" data-modo="move" aria-pressed="false">move</button>
+    </div>
+    <div class="lados">
+      <div><h3>Origen: tu equipo</h3><ul id="origen"></ul></div>
+      <div><h3>Destino: la nube</h3><ul id="destino"></ul></div>
+    </div>
+    <p id="explicacion" aria-live="polite"></p>
+  </div>
+</section>
+
+<section id="instalar">
+  <h2>Instalar rclone</h2>
+  <h3>Linux</h3>
+  <div class="bloque"><pre><code>sudo -v ; curl https://rclone.org/install.sh | sudo bash</code></pre></div>
+  <h3>macOS</h3>
+  <div class="bloque"><pre><code>brew install rclone</code></pre></div>
+  <h3>Windows</h3>
+  <div class="bloque"><pre><code>winget install Rclone.Rclone</code></pre></div>
+  <p>Comprueba que funciona:</p>
+  <div class="bloque"><pre><code>rclone version</code></pre></div>
+</section>
+
+<section id="configurar">
+  <h2>Conectar tu nube</h2>
+  <p>El asistente te pide un nombre para la conexión, el servicio que usas y tu autorización. En los ejemplos, la conexión se llama <code>nube</code>.</p>
+  <div class="bloque"><pre><code>rclone config</code></pre></div>
+  <p>Lista las carpetas para confirmar que hay acceso:</p>
+  <div class="bloque"><pre><code>rclone lsd nube:</code></pre></div>
+  <div class="aviso"><strong>No subas <code>rclone.conf</code> a GitHub.</strong> Contiene las credenciales de tus cuentas. Para saber dónde está, ejecuta <code>rclone config file</code>.</div>
+</section>
+
+<section id="usar">
+  <h2>Hacer la primera copia</h2>
+  <p>Simula primero. Con <code>--dry-run</code>, rclone muestra lo que haría sin cambiar nada.</p>
+  <div class="bloque"><pre><code>rclone copy ~/Documentos nube:Copias/Documentos --dry-run</code></pre></div>
+  <p>Si el resultado es el esperado, haz la copia:</p>
+  <div class="bloque"><pre><code>rclone copy ~/Documentos nube:Copias/Documentos --progress</code></pre></div>
+  <p>Comprueba que todo lo del origen está en el destino:</p>
+  <div class="bloque"><pre><code>rclone check ~/Documentos nube:Copias/Documentos --one-way</code></pre></div>
+  <div class="aviso"><strong><code>sync</code> borra archivos.</strong> Elimina del destino todo lo que no esté en el origen. Simula siempre antes de usarlo.</div>
+
+  <h3>Opciones útiles</h3>
+  <div class="tabla"><table>
+    <thead><tr><th scope="col">Opción</th><th scope="col">Para qué sirve</th></tr></thead>
+    <tbody>
+      <tr><td><code>--exclude "*.tmp"</code></td><td>Omitir los archivos que coincidan con el patrón</td></tr>
+      <tr><td><code>--bwlimit 2M</code></td><td>Limitar la velocidad a 2 MiB por segundo</td></tr>
+      <tr><td><code>--transfers 8</code></td><td>Transferir ocho archivos a la vez</td></tr>
+      <tr><td><code>--log-file copia.log</code></td><td>Guardar el registro en un archivo</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="automatizar">
+  <h2>Programar la copia diaria</h2>
+  <p>En Linux o macOS, abre el programador con <code>crontab -e</code> y añade esta línea. Copia la carpeta cada día a las 3:00, si el equipo está encendido.</p>
+  <div class="bloque"><pre><code>0 3 * * * rclone copy "$HOME/Documentos" nube:Copias/Documentos --log-file "$HOME/rclone.log" --log-level INFO</code></pre></div>
+  <p>Si cron no encuentra rclone, pon la ruta completa que devuelve <code>command -v rclone</code>. En Windows, usa el Programador de tareas.</p>
+</section>
+
+</main>
+
+<footer class="ancho">
+  <p><a href="https://github.com/TU-USUARIO/TU-REPO/issues">Informar de un problema</a> · <a href="https://rclone.org/docs/">Documentación oficial de rclone</a></p>
+  <p>Proyecto independiente, sin relación con el equipo de rclone.</p>
+</footer>
+
+<script>
+// Cada fila: [archivo, nota, clase]
+const modos = {
+  copy: {
+    origen: [["fotos.zip","se conserva",""],["notas.md","se conserva",""]],
+    destino: [["fotos.zip","añadido","nuevo"],["notas.md","actualizado","nuevo"],["antiguo.txt","se conserva",""]],
+    texto: "copy añade y actualiza archivos en el destino. No borra los que ya estaban allí."
+  },
+  sync: {
+    origen: [["fotos.zip","se conserva",""],["notas.md","se conserva",""]],
+    destino: [["fotos.zip","añadido","nuevo"],["notas.md","actualizado","nuevo"],["antiguo.txt","borrado","borrado"]],
+    texto: "sync deja el destino igual que el origen. Borra antiguo.txt porque no existe en tu equipo."
+  },
+  move: {
+    origen: [["fotos.zip","borrado","borrado"],["notas.md","borrado","borrado"]],
+    destino: [["fotos.zip","añadido","nuevo"],["notas.md","actualizado","nuevo"],["antiguo.txt","se conserva",""]],
+    texto: "move lleva los archivos al destino y los borra de tu equipo."
+  }
+};
+function pintar(id, filas){
+  document.getElementById(id).replaceChildren(...filas.map(([nombre, nota, clase]) => {
+    const li = document.createElement("li"); li.className = clase;
+    const s = document.createElement("span"); s.textContent = nombre;
+    const n = document.createElement("small"); n.textContent = nota;
+    li.append(s, n); return li;
+  }));
+}
+function elegir(modo){
+  pintar("origen", modos[modo].origen);
+  pintar("destino", modos[modo].destino);
+  document.getElementById("explicacion").textContent = modos[modo].texto;
+  document.querySelectorAll("[data-modo]").forEach(b =>
+    b.setAttribute("aria-pressed", b.dataset.modo === modo));
+}
+document.querySelectorAll("[data-modo]").forEach(b =>
+  b.addEventListener("click", () => elegir(b.dataset.modo)));
+elegir("copy");
+
+// Botones para copiar las órdenes
+document.querySelectorAll(".bloque").forEach(bloque => {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "copiar"; b.textContent = "Copiar";
+  b.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(bloque.querySelector("code").textContent); b.textContent = "Copiado"; }
+    catch { b.textContent = "No se pudo"; }
+    setTimeout(() => b.textContent = "Copiar", 1800);
+  });
+  bloque.append(b);
+});
+</script>
+</body>
+</html>
