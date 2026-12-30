@@ -4,80 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- EDITA: busca y reemplaza en todo el archivo
-     NOMBRE-PROYECTO, TU-USUARIO y TU-REPO -->
-<title>NOMBRE-PROYECTO: copias en la nube con rclone</title>
-<meta name="description" content="Guía y configuración para copiar y sincronizar archivos con rclone.">
-<style>
-:root{
-  color-scheme:light dark;
-  --fondo:#f2f5f8; --panel:#fff; --tinta:#14202e; --suave:#52606f;
-  --linea:#d0d8e1; --acento:#1f55c4; --sobre-acento:#fff;
-  --aviso:#a5341c; --aviso-fondo:#fbece7; --nuevo:#17694a;
-  --codigo:#14202e; --codigo-texto:#e7edf4;
-  --mono:ui-monospace,"Cascadia Code","SF Mono",Menlo,Consolas,monospace;
-}
-@media (prefers-color-scheme:dark){:root{
-  --fondo:#101820; --panel:#18232e; --tinta:#e7edf4; --suave:#a3b1bf;
-  --linea:#2f3e4d; --acento:#8fb4ff; --sobre-acento:#0e1a2c;
-  --aviso:#ffa48e; --aviso-fondo:#37211d; --nuevo:#79d3ad;
-  --codigo:#0a1016; --codigo-texto:#e7edf4;
-}}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:1.5rem}
-body{margin:0;background:var(--fondo);color:var(--tinta);
-  font:1.0625rem/1.65 "Segoe UI",system-ui,-apple-system,sans-serif}
-.ancho{max-width:64rem;margin:0 auto;padding:0 1.25rem}
-a{color:var(--acento);text-underline-offset:.2em}
-:focus-visible{outline:3px solid var(--acento);outline-offset:3px}
-h1,h2,h3{line-height:1.15;text-wrap:balance;margin:0}
-h1{font-size:clamp(2.1rem,6vw,3.6rem);letter-spacing:-.03em;max-width:17ch}
-h2{font-size:1.75rem;letter-spacing:-.015em}
-h3{font-size:1.1rem;margin-top:1.75rem}
-p{max-width:65ch;margin:.75rem 0}
-code{font-family:var(--mono);font-size:.9em}
-
-.barra{display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;align-items:center;padding:1.25rem 0}
-.barra strong{margin-right:auto;font-family:var(--mono)}
-.portada{padding:3rem 0 3.5rem}
-.portada>p{font-size:1.2rem;color:var(--suave);max-width:54ch;margin:1.25rem 0 1.75rem}
-.boton{display:inline-block;background:var(--acento);color:var(--sobre-acento);
-  padding:.7rem 1.2rem;border-radius:6px;text-decoration:none;font-weight:600}
-.boton:hover{text-decoration:underline}
-
-/* Comparador copy / sync / move */
-.comparador{background:var(--panel);border:1px solid var(--linea);border-radius:10px;padding:1.25rem;margin-top:1.5rem}
-.modos{display:flex;flex-wrap:wrap;gap:.5rem}
-.modos button{font:600 1rem var(--mono);padding:.55rem 1rem;border:1px solid var(--linea);
-  border-radius:6px;background:transparent;color:var(--tinta);cursor:pointer}
-.modos button[aria-pressed=true]{background:var(--acento);border-color:var(--acento);color:var(--sobre-acento)}
-.lados{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;margin-top:1.25rem}
-.lados h3{margin:0 0 .4rem;font-size:1rem}
-.lados ul{list-style:none;margin:0;padding:0;font-family:var(--mono);font-size:.92rem}
-.lados li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 .75rem;
-  padding:.5rem 0;border-top:1px solid var(--linea)}
-.lados small{font-size:.85rem;color:var(--suave)}
-.lados .nuevo small{color:var(--nuevo)}
-.lados .borrado span{text-decoration:line-through}
-.lados .borrado small{color:var(--aviso)}
-#explicacion{margin-bottom:0;min-height:3.3em}
-
-section{padding:2.75rem 0;border-top:1px solid var(--linea)}
-.bloque{position:relative;margin:.75rem 0;max-width:48rem;
-  background:var(--codigo);border-radius:8px;padding-right:6.5rem}
-.bloque pre{margin:0;color:var(--codigo-texto);padding:1rem 0 1rem 1rem;overflow-x:auto;line-height:1.6}
-.copiar{position:absolute;top:.55rem;right:.55rem;font:600 .85rem system-ui,sans-serif;
-  background:#2c3d50;color:#fff;border:0;border-radius:5px;padding:.4rem .7rem;cursor:pointer}
-.copiar:hover{background:#3d5269}
-.aviso{background:var(--aviso-fondo);border:1px solid var(--aviso);border-radius:8px;
-  padding:.9rem 1.1rem;max-width:48rem;margin:1.25rem 0}
-.aviso strong{color:var(--aviso)}
-.tabla{overflow-x:auto}
-table{border-collapse:collapse;width:100%;min-width:32rem;margin-top:1rem}
-th,td{text-align:left;padding:.65rem 1rem .65rem 0;border-bottom:1px solid var(--linea);vertical-align:top}
-footer{border-top:1px solid var(--linea);padding:2rem 0 3rem;color:var(--suave);font-size:.95rem}
-@media (max-width:34rem){.lados{grid-template-columns:1fr}}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-</style>
+     NOMBRE-PROYECTO, TU-USUARIO, TU-REPO, TU-NOMBRE y TU-CORREO
+     (también en privacidad.html y condiciones.html) -->
+<title>NOMBRE-PROYECTO: Google Drive desde rclone</title>
+<meta name="description" content="Aplicación que permite a rclone acceder a tu Google Drive mediante la API de Google Drive.">
+<link rel="stylesheet" href="estilos.css">
 </head>
 <body>
 
@@ -88,17 +19,29 @@ footer{border-top:1px solid var(--linea);padding:2rem 0 3rem;color:var(--suave);
     <a href="#configurar">Configurar</a>
     <a href="#usar">Usar</a>
     <a href="#automatizar">Automatizar</a>
+    <a href="#privacidad">Privacidad</a>
+    <a href="#condiciones">Condiciones</a>
     <a href="https://github.com/TU-USUARIO/TU-REPO">GitHub</a>
   </nav>
   <div class="portada">
-    <h1>Tus archivos, copiados en la nube con rclone</h1>
-    <!-- EDITA: explica en una o dos frases qué hace tu proyecto -->
-    <p>Una guía para guardar carpetas en Google Drive, OneDrive, S3 y otros servicios desde la terminal, y dejar las copias programadas.</p>
+    <h1>Tu Google Drive, desde la terminal con rclone</h1>
+    <p>NOMBRE-PROYECTO es una aplicación de Google Cloud que conecta rclone con la API de Google Drive. Con tu permiso, puedes ver, subir, descargar y sincronizar tus archivos desde tu equipo.</p>
     <a class="boton" href="#instalar">Empezar a instalar</a>
   </div>
 </header>
 
 <main class="ancho">
+
+<section id="acceso">
+  <h2>Para qué pide acceso a tu Drive</h2>
+  <p>Al conectar tu cuenta, Google te muestra los permisos y tú decides si los aceptas. La aplicación los usa solo para ejecutar las órdenes que das a rclone:</p>
+  <ul class="lista">
+    <li>Mostrar tus archivos y carpetas.</li>
+    <li>Subir, descargar y sincronizar archivos.</li>
+    <li>Mover, renombrar o borrar archivos cuando lo ordenas.</li>
+  </ul>
+  <p>Los archivos viajan directamente entre tu equipo y Google. No pasan por ningún servidor de NOMBRE-PROYECTO.</p>
+</section>
 
 <section id="diferencias">
   <h2>¿Copy, sync o move?</h2>
@@ -111,7 +54,7 @@ footer{border-top:1px solid var(--linea);padding:2rem 0 3rem;color:var(--suave);
     </div>
     <div class="lados">
       <div><h3>Origen: tu equipo</h3><ul id="origen"></ul></div>
-      <div><h3>Destino: la nube</h3><ul id="destino"></ul></div>
+      <div><h3>Destino: Google Drive</h3><ul id="destino"></ul></div>
     </div>
     <p id="explicacion" aria-live="polite"></p>
   </div>
@@ -130,12 +73,19 @@ footer{border-top:1px solid var(--linea);padding:2rem 0 3rem;color:var(--suave);
 </section>
 
 <section id="configurar">
-  <h2>Conectar tu nube</h2>
-  <p>El asistente te pide un nombre para la conexión, el servicio que usas y tu autorización. En los ejemplos, la conexión se llama <code>nube</code>.</p>
+  <h2>Conectar Google Drive</h2>
+  <p>Abre el asistente de rclone:</p>
   <div class="bloque"><pre><code>rclone config</code></pre></div>
+  <ol class="lista">
+    <li>Crea una conexión nueva y llámala <code>nube</code>, como en los ejemplos.</li>
+    <li>Elige <code>drive</code> (Google Drive) como tipo de almacenamiento.</li>
+    <li>Escribe el <code>client_id</code> y el <code>client_secret</code> de la aplicación.</li>
+    <li>Elige el permiso <code>drive</code>, que da acceso completo a tus archivos.</li>
+    <li>Inicia sesión en el navegador y acepta los permisos.</li>
+  </ol>
   <p>Lista las carpetas para confirmar que hay acceso:</p>
   <div class="bloque"><pre><code>rclone lsd nube:</code></pre></div>
-  <div class="aviso"><strong>No subas <code>rclone.conf</code> a GitHub.</strong> Contiene las credenciales de tus cuentas. Para saber dónde está, ejecuta <code>rclone config file</code>.</div>
+  <div class="aviso"><strong>No subas <code>rclone.conf</code> a GitHub.</strong> Contiene las claves de la aplicación y el permiso de acceso a tu Drive. Para saber dónde está, ejecuta <code>rclone config file</code>.</div>
 </section>
 
 <section id="usar">
@@ -167,11 +117,23 @@ footer{border-top:1px solid var(--linea);padding:2rem 0 3rem;color:var(--suave);
   <p>Si cron no encuentra rclone, pon la ruta completa que devuelve <code>command -v rclone</code>. En Windows, usa el Programador de tareas.</p>
 </section>
 
+<section id="privacidad">
+  <h2>Política de privacidad</h2>
+  <p>NOMBRE-PROYECTO no recopila, vende ni comparte tus archivos. El permiso de acceso se guarda en tu equipo y puedes retirarlo cuando quieras desde tu cuenta de Google.</p>
+  <p><a href="privacidad.html">Leer la política de privacidad completa</a></p>
+</section>
+
+<section id="condiciones">
+  <h2>Condiciones de uso</h2>
+  <p>La aplicación es gratuita y se ofrece sin garantías. Tú decides qué órdenes ejecutas, incluidas las que borran archivos, y debes respetar las normas de Google Drive.</p>
+  <p><a href="condiciones.html">Leer las condiciones de uso completas</a></p>
+</section>
+
 </main>
 
 <footer class="ancho">
-  <p><a href="https://github.com/TU-USUARIO/TU-REPO/issues">Informar de un problema</a> · <a href="https://rclone.org/docs/">Documentación oficial de rclone</a></p>
-  <p>Proyecto independiente, sin relación con el equipo de rclone.</p>
+  <p><a href="privacidad.html">Política de privacidad</a> · <a href="condiciones.html">Condiciones de uso</a> · <a href="mailto:TU-CORREO">Contacto</a> · <a href="https://github.com/TU-USUARIO/TU-REPO">GitHub</a> · <a href="https://rclone.org/drive/">Documentación de rclone</a></p>
+  <p>Proyecto independiente, sin relación con Google ni con el equipo de rclone. Google Drive es una marca de Google LLC.</p>
 </footer>
 
 <script>

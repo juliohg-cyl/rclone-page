@@ -1,0 +1,75 @@
+:root{
+  color-scheme:light dark;
+  --fondo:#f2f5f8; --panel:#fff; --tinta:#14202e; --suave:#52606f;
+  --linea:#d0d8e1; --acento:#1f55c4; --sobre-acento:#fff;
+  --aviso:#a5341c; --aviso-fondo:#fbece7; --nuevo:#17694a;
+  --codigo:#14202e; --codigo-texto:#e7edf4;
+  --mono:ui-monospace,"Cascadia Code","SF Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root{
+  --fondo:#101820; --panel:#18232e; --tinta:#e7edf4; --suave:#a3b1bf;
+  --linea:#2f3e4d; --acento:#8fb4ff; --sobre-acento:#0e1a2c;
+  --aviso:#ffa48e; --aviso-fondo:#37211d; --nuevo:#79d3ad;
+  --codigo:#0a1016; --codigo-texto:#e7edf4;
+}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:1.5rem}
+body{margin:0;background:var(--fondo);color:var(--tinta);
+  font:1.0625rem/1.65 "Segoe UI",system-ui,-apple-system,sans-serif}
+.ancho{max-width:64rem;margin:0 auto;padding:0 1.25rem}
+a{color:var(--acento);text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--acento);outline-offset:3px}
+h1,h2,h3{line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(2.1rem,6vw,3.6rem);letter-spacing:-.03em;max-width:17ch}
+h2{font-size:1.75rem;letter-spacing:-.015em}
+h3{font-size:1.1rem;margin-top:1.75rem}
+p{max-width:65ch;margin:.75rem 0}
+code{font-family:var(--mono);font-size:.9em}
+
+.barra{display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;align-items:center;padding:1.25rem 0}
+.barra strong{margin-right:auto;font-family:var(--mono)}
+.portada{padding:3rem 0 3.5rem}
+.portada>p{font-size:1.2rem;color:var(--suave);max-width:54ch;margin:1.25rem 0 1.75rem}
+.boton{display:inline-block;background:var(--acento);color:var(--sobre-acento);
+  padding:.7rem 1.2rem;border-radius:6px;text-decoration:none;font-weight:600}
+.boton:hover{text-decoration:underline}
+
+/* Comparador copy / sync / move */
+.comparador{background:var(--panel);border:1px solid var(--linea);border-radius:10px;padding:1.25rem;margin-top:1.5rem}
+.modos{display:flex;flex-wrap:wrap;gap:.5rem}
+.modos button{font:600 1rem var(--mono);padding:.55rem 1rem;border:1px solid var(--linea);
+  border-radius:6px;background:transparent;color:var(--tinta);cursor:pointer}
+.modos button[aria-pressed=true]{background:var(--acento);border-color:var(--acento);color:var(--sobre-acento)}
+.lados{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;margin-top:1.25rem}
+.lados h3{margin:0 0 .4rem;font-size:1rem}
+.lados ul{list-style:none;margin:0;padding:0;font-family:var(--mono);font-size:.92rem}
+.lados li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 .75rem;
+  padding:.5rem 0;border-top:1px solid var(--linea)}
+.lados small{font-size:.85rem;color:var(--suave)}
+.lados .nuevo small{color:var(--nuevo)}
+.lados .borrado span{text-decoration:line-through}
+.lados .borrado small{color:var(--aviso)}
+#explicacion{margin-bottom:0;min-height:3.3em}
+
+section{padding:2.75rem 0;border-top:1px solid var(--linea)}
+.bloque{position:relative;margin:.75rem 0;max-width:48rem;
+  background:var(--codigo);border-radius:8px;padding-right:6.5rem}
+.bloque pre{margin:0;color:var(--codigo-texto);padding:1rem 0 1rem 1rem;overflow-x:auto;line-height:1.6}
+.copiar{position:absolute;top:.55rem;right:.55rem;font:600 .85rem system-ui,sans-serif;
+  background:#2c3d50;color:#fff;border:0;border-radius:5px;padding:.4rem .7rem;cursor:pointer}
+.copiar:hover{background:#3d5269}
+.aviso{background:var(--aviso-fondo);border:1px solid var(--aviso);border-radius:8px;
+  padding:.9rem 1.1rem;max-width:48rem;margin:1.25rem 0}
+.aviso strong{color:var(--aviso)}
+.tabla{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:32rem;margin-top:1rem}
+th,td{text-align:left;padding:.65rem 1rem .65rem 0;border-bottom:1px solid var(--linea);vertical-align:top}
+footer{border-top:1px solid var(--linea);padding:2rem 0 3rem;color:var(--suave);font-size:.95rem}
+@media (max-width:34rem){.lados{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.barra strong a{color:inherit;text-decoration:none}
+.legal h1{font-size:clamp(1.9rem,5vw,2.8rem);margin-top:2rem}
+.legal h2{font-size:1.35rem;margin-top:2.5rem}
+.legal ul,.lista{max-width:65ch;padding-left:1.25rem}
+.legal li,.lista li{margin:.4rem 0}
+.legal{padding-bottom:3rem}
